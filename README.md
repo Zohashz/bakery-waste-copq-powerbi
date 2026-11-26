@@ -26,8 +26,6 @@ In a bakery, waste is not only flour. A loaf lost at the packing stage has alrea
 ![Waste & COPQ](screenshots/waste-copq.png)
 ![Savings Scenarios](screenshots/savings-scenarios.png)
 
-*(Replace the file names above with your actual screenshot names.)*
-
 ## 📈 Key results (simulated data)
 
 | Finding | Result |
