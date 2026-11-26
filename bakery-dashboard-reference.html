@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<title>CrustCount — Yield, Waste &amp; COPQ Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--crust:#7A4B22;--wheat:#C98A2B;--cream:#FBF5EA;--dark:#2A1E14;--dark2:#1E150E;--green:#4C8C4A;--red:#B5412B;--card:#fff;--line:#EBDCC4;--soft:#7C6A58;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--dark)}
+.app{display:grid;grid-template-columns:76px 1fr;grid-template-rows:68px 1fr;grid-template-areas:"top top" "side main";min-height:100vh}
+.side{grid-area:side;background:var(--dark2);display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:6px}
+.nav{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#D8B999;cursor:pointer;position:relative;margin-bottom:8px}
+.nav svg{width:22px;height:22px}.nav.active{background:var(--crust);color:#fff}
+.nav.active::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:3px;background:var(--wheat);border-radius:2px}
+.nav .tip{position:absolute;left:60px;background:var(--dark2);color:#fff;font-size:11px;padding:5px 10px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.nav:hover .tip{opacity:1}
+.top{grid-area:top;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,var(--crust),var(--wheat));display:flex;align-items:center;justify-content:center}
+.logo svg{width:21px;height:21px}
+.bn{font-weight:800;font-size:18px;color:var(--dark2)}.bs{font-size:11px;color:var(--soft);margin-top:1px}
+.meta{font-size:12.5px;color:var(--soft);text-align:right}.meta b{color:var(--dark);font-weight:600}
+.pill{display:flex;align-items:center;gap:7px;background:#EEF5EC;color:var(--green);font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:20px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.tr{display:flex;gap:22px;align-items:center}
+.main{grid-area:main;padding:26px 28px 40px;overflow-x:hidden}
+.page{display:none}.page.active{display:block;animation:f .2s ease}
+@keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:20px;font-weight:700;color:var(--dark2)}.sub{font-size:13px;color:var(--soft);margin:4px 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--crust)}
+.kpi.w::after{background:var(--wheat)}.kpi.g::after{background:var(--green)}.kpi.r::after{background:var(--red)}
+.kl{font-size:12.5px;color:var(--soft);font-weight:500}.kv{font-size:28px;font-weight:800;margin-top:5px}
+.kv span{font-size:14px;color:var(--soft);font-weight:600}.kd{font-size:12px;margin-top:5px;color:var(--soft)}
+.row{display:grid;gap:16px;margin-bottom:16px}.r2{grid-template-columns:1.6fr 1fr}.r11{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr 1fr}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.pt{font-size:14px;font-weight:700;color:var(--dark2)}.ps{font-size:11.5px;color:var(--soft);margin:2px 0 12px}
+.cw{position:relative;height:250px}.cw.s{height:210px}
+.ins{display:flex;flex-direction:column;gap:10px}
+.in{padding:11px 13px;border-radius:10px;background:#FBF6EC;border-left:3px solid var(--wheat);font-size:12.5px;line-height:1.65}
+.in.c{border-left-color:var(--red)}.in.p{border-left-color:var(--green)}
+.sl{margin-bottom:18px}.sl label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
+.sl input{width:100%;accent-color:var(--crust)}
+.rec{display:flex;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;font-size:12.5px;line-height:1.6;background:#FFFDF9}
+.rec .n{width:24px;height:24px;border-radius:50%;background:var(--crust);color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.note{font-size:11.5px;color:var(--soft);margin-top:12px}
+</style></head>
+<body><div class="app">
+<div class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-4 0-8 2-8 6 0 1.2.6 2 1.5 2.4V19a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7.6c.9-.4 1.5-1.2 1.5-2.4 0-4-4-6-8-6Z"/><path d="M9 13v3M12 13v3M15 13v3"/></svg></div>
+<div><div class="bn">CrustCount</div><div class="bs">Yield, Waste &amp; Cost of Poor Quality — Bakery &amp; Biscuit Plant</div></div></div>
+<div class="tr"><div class="pill"><i></i> Simulated data · 2025</div><div class="meta">Period: <b>Jan – Dec 2025</b><br>4 lines · 7 products</div></div></div>
+
+<div class="side">
+ <div class="nav active" onclick="go('p1',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg><span class="tip">Executive Summary</span></div>
+ <div class="nav" onclick="go('p2',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16"/><path d="M8 6h12"/><path d="M8 12h8"/><path d="M8 18h4"/></svg><span class="tip">Yield &amp; Mass Balance</span></div>
+ <div class="nav" onclick="go('p3',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10"/><path d="M12 21V4"/><path d="M18 21v-7"/></svg><span class="tip">Waste &amp; COPQ</span></div>
+ <div class="nav" onclick="go('p4',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 6.5c0-1.9-2.2-3.5-5-3.5s-5 1.6-5 3.5S9.2 10 12 10s5 1.6 5 3.5-2.2 3.5-5 3.5-5-1.6-5-3.5"/></svg><span class="tip">Savings Scenarios</span></div>
+</div>
+
+<div class="main">
+<!-- PAGE 1 -->
+<div class="page active" id="p1">
+ <h1>Executive Summary</h1><div class="sub">Where the plant loses kilograms and money — all figures from the attached simulated dataset</div>
+ <div class="kpis">
+  <div class="kpi"><div class="kl">Actual yield (finished ÷ dough input)</div><div class="kv" id="k1">--</div><div class="kd" id="k1d"></div></div>
+  <div class="kpi w"><div class="kl">Net waste cost</div><div class="kv" id="k2">--</div><div class="kd">after recovery value and disposal</div></div>
+  <div class="kpi r"><div class="kl">Retail returns cost</div><div class="kv" id="k3">--</div><div class="kd">largest single item</div></div>
+  <div class="kpi r"><div class="kl">Total COPQ</div><div class="kv" id="k4">--</div><div class="kd" id="k4d"></div></div>
+ </div>
+ <div class="row r2">
+  <div class="panel"><div class="pt">Cost of poor quality by month</div><div class="ps">Prevention + appraisal + internal failure (waste and giveaway) + external failure (returns), € thousand</div><div class="cw"><canvas id="c_copq"></canvas></div></div>
+  <div class="panel"><div class="pt">COPQ split (PAF model)</div><div class="ps">Share of the annual total</div><div class="cw"><canvas id="c_paf"></canvas></div></div>
+ </div>
+ <div class="panel"><div class="pt">Key insights</div><div class="ins" style="margin-top:8px">
+  <div class="in c"><b>Kilograms and euros give different priorities.</b> Dough scrap is the largest waste by weight but mostly goes back into production (rework), so its net cost is much lower; broken product and over-baked product cost the most.</div>
+  <div class="in"><b>Failures dominate quality cost.</b> Only about 5% of COPQ is spent on prevention; roughly 89% is internal and external failure.</div>
+  <div class="in p"><b>Prevention works.</b> After the calibration programme (15 July), giveaway on burger buns fell from about 6% to about 1.5% of target weight on the worst shift.</div></div></div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="p2">
+ <h1>Yield &amp; Mass Balance</h1><div class="sub">From dough input to sellable product, in tonnes</div>
+ <div class="row"><div class="panel"><div class="pt">Mass balance waterfall</div><div class="ps">Bake loss is a normal, unavoidable loss; the waste and giveaway steps are the improvable ones</div><div class="cw" style="height:290px"><canvas id="c_wf"></canvas></div></div></div>
+ <div class="row r11">
+  <div class="panel"><div class="pt">Actual vs standard yield by product</div><div class="ps">%</div><div class="cw"><canvas id="c_yp"></canvas></div></div>
+  <div class="panel"><div class="pt">Monthly actual yield</div><div class="ps">%</div><div class="cw"><canvas id="c_ym"></canvas></div></div>
+ </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="p3">
+ <h1>Waste &amp; COPQ</h1><div class="sub">Same causes, ranked by cost and by weight</div>
+ <div class="row r11">
+  <div class="panel"><div class="pt">Pareto by net cost</div><div class="ps">Bars: net waste cost € thousand · Line: cumulative %</div><div class="cw" style="height:290px"><canvas id="c_par"></canvas></div></div>
+  <div class="panel"><div class="pt">Same causes ranked by weight</div><div class="ps">Tonnes — note how the order changes</div><div class="cw" style="height:290px"><canvas id="c_kg"></canvas></div></div>
+ </div>
+ <div class="row r3">
+  <div class="panel"><div class="pt">Giveaway cost by product</div><div class="ps">€ thousand</div><div class="cw s"><canvas id="c_ga"></canvas></div></div>
+  <div class="panel"><div class="pt">Returns rate by weekday</div><div class="ps">Bread, buns &amp; rolls, % of delivered units</div><div class="cw s"><canvas id="c_wd"></canvas></div></div>
+  <div class="panel"><div class="pt">Returns rate by customer</div><div class="ps">Bread, buns &amp; rolls, %</div><div class="cw s"><canvas id="c_cu"></canvas></div></div>
+ </div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="p4">
+ <h1>Savings Scenarios</h1><div class="sub">Move the sliders — this is an "if", not a forecast</div>
+ <div class="row r11">
+  <div class="panel"><div class="pt">Assumptions</div>
+   <div class="sl" style="margin-top:14px"><label>Giveaway reduction <span id="v1"></span></label><input type="range" id="s1" min="0" max="100" value="50" step="5"></div>
+   <div class="sl"><label>Returns reduction <span id="v2"></span></label><input type="range" id="s2" min="0" max="50" value="20" step="5"></div>
+   <div class="sl"><label>Baking defects reduction (over-baked + broken) <span id="v3"></span></label><input type="range" id="s3" min="0" max="100" value="40" step="5"></div>
+   <div class="note">Implementation costs are not included. Costs and rates are illustrative assumptions.</div></div>
+  <div class="panel"><div class="pt">Annual savings</div>
+   <div class="kpis" style="grid-template-columns:1fr 1fr;margin-top:12px">
+    <div class="kpi g"><div class="kl">Total savings</div><div class="kv" id="sv">--</div><div class="kd" id="svd"></div></div>
+    <div class="kpi"><div class="kl">COPQ after</div><div class="kv" id="ca">--</div><div class="kd" id="cad"></div></div></div>
+   <div class="cw s"><canvas id="c_sv"></canvas></div></div>
+ </div>
+ <div class="panel"><div class="pt">Recommended actions</div><div style="margin-top:10px">
+  <div class="rec"><div class="n">1</div><div><b>Control giveaway</b> — keep divider and scale calibration on a schedule; the July programme on burger buns shows the effect.</div></div>
+  <div class="rec"><div class="n">2</div><div><b>Cut returns</b> — adjust Monday and Tuesday deliveries, review the baguette order policy and the Supermarket B forecast.</div></div>
+  <div class="rec"><div class="n">3</div><div><b>Stabilise Biscuit Line 2, night shift</b> — check oven-zone temperatures; over-baked and broken product roughly doubled from March.</div></div>
+  <div class="rec"><div class="n">4</div><div><b>Plan Monday start-ups</b> — start-up and changeover losses are about double on Mondays.</div></div>
+ </div></div>
+</div>
+</div></div>
+
+<script>
+const D = {"mon": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "prev": [4457.0, 4657.0, 4806.0, 5030.0, 5028.0, 5124.0, 5778.0, 5448.0, 5823.0, 6339.0, 5795.0, 6131.0], "appr": [6210.0, 6337.0, 6869.0, 6268.0, 6276.0, 5642.0, 6063.0, 6665.0, 6105.0, 6827.0, 6736.0, 6367.0], "intr": [49250.0, 45524.0, 51870.0, 51033.0, 52615.0, 48407.0, 52197.0, 47310.0, 48578.0, 50318.0, 46986.0, 50562.0], "extr": [44852.0, 41747.0, 45614.0, 45356.0, 46090.0, 42995.0, 47121.0, 44285.0, 46000.0, 45420.0, 42505.0, 48894.0], "wf_labels": ["Dough input", "Bake loss", "Dough-stage waste", "Baking-stage waste", "Packing-stage waste", "Giveaway", "Sellable at target weight"], "wf_low": [0.0, 6964.0, 6800.9, 6653.9, 6607.1, 6519.3, 0.0], "wf_high": [7831.8, 7831.8, 6964.0, 6800.9, 6653.9, 6607.1, 6519.3], "prod_names": ["White Sandwich Loaf 500 g", "Whole-wheat Loaf 750 g", "Burger Buns 6-pack 360 g", "Baguette 250 g", "Butter Biscuits 200 g", "Choc-chip Cookies 150 g", "Cream Sandwich Biscuits 250 g"], "y_actual": [85.61, 85.62, 86.78, 83.75, 80.31, 81.35, 81.46], "y_std": [87.0, 87.0, 88.0, 85.0, 83.0, 84.0, 85.0], "ga_prod": [22320.0, 16063.0, 24906.0, 5214.0, 12465.0, 10967.0, 19054.0], "yield_m": [84.44, 84.39, 84.26, 84.37, 84.37, 84.39, 84.33, 84.41, 84.33, 84.33, 84.32, 84.41], "par_labels": ["Broken product", "Over-baked / burnt", "Start-up & changeover loss", "Dough scrap / trim", "Misshapen / collapsed", "Packaging seal / label fault", "Underweight reject (checkweigher)", "Under-baked / raw", "Metal detector / vision reject", "Dough piece out of weight"], "par_net": [108429.0, 98275.0, 60088.0, 46807.0, 39116.0, 35316.0, 35063.0, 26847.0, 17310.0, 16411.0], "par_cum": [22.4, 42.7, 55.2, 64.8, 72.9, 80.2, 87.5, 93.0, 96.6, 100.0], "kg_labels": ["Dough scrap / trim", "Start-up & changeover loss", "Over-baked / burnt", "Broken product", "Misshapen / collapsed", "Under-baked / raw", "Underweight reject (checkweigher)", "Dough piece out of weight", "Packaging seal / label fault", "Metal detector / vision reject"], "kg_vals": [87536.0, 56515.0, 56474.0, 40171.0, 29607.0, 20761.0, 20015.0, 19085.0, 17048.0, 9665.0], "wd": [12.55, 10.8, 9.28, 8.82, 8.39, 7.95], "cust_labels": ["Convenience stores", "Supermarket A", "Supermarket B", "Wholesale"], "cust": [9.21, 8.37, 12.55, 6.7], "kpi": {"yield_actual": 84.4, "yield_std": 86.2, "net_waste": 483660, "giveaway": 110988, "returns": 540880, "copq": 1276310, "copq_pct": 6.2, "prevention": 64416, "appraisal": 76365, "baking_def": 206704, "input_t": 7832}};
+const C = {crust:"#7A4B22",wheat:"#C98A2B",dark:"#2A1E14",green:"#4C8C4A",red:"#B5412B",sand:"#A58F6E",cream:"#EBDCC4"};
+Chart.defaults.font.family="Inter"; Chart.defaults.color="#7C6A58";
+const eur=n=>n>=1e6?"€"+(n/1e6).toFixed(2)+"M":"€"+Math.round(n/1e3)+"k";
+function go(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));el.classList.add('active');}
+const K=D.kpi;
+document.getElementById('k1').innerHTML=K.yield_actual+'<span>%</span>';
+document.getElementById('k1d').textContent='Standard: '+K.yield_std+'%  ·  gap '+(K.yield_actual-K.yield_std).toFixed(1)+' pp';
+document.getElementById('k2').textContent=eur(K.net_waste);
+document.getElementById('k3').textContent=eur(K.returns);
+document.getElementById('k4').textContent=eur(K.copq);
+document.getElementById('k4d').textContent=K.copq_pct+'% of sales value';
+const k=a=>a.map(v=>Math.round(v/1000));
+
+new Chart(c_copq,{type:'bar',data:{labels:D.mon,datasets:[
+ {label:'Prevention',data:k(D.prev),backgroundColor:C.green},{label:'Appraisal',data:k(D.appr),backgroundColor:C.sand},
+ {label:'Internal failure',data:k(D.intr),backgroundColor:C.wheat},{label:'External failure (returns)',data:k(D.extr),backgroundColor:C.red}]},
+ options:{maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true}},plugins:{legend:{position:'bottom'}}}});
+const internal=K.net_waste+K.giveaway;
+new Chart(c_paf,{type:'doughnut',data:{labels:['Prevention','Appraisal','Internal failure','External failure'],
+ datasets:[{data:[K.prevention,K.appraisal,internal,K.returns],backgroundColor:[C.green,C.sand,C.wheat,C.red]}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
+
+new Chart(c_wf,{type:'bar',data:{labels:D.wf_labels,datasets:[{data:D.wf_low.map((l,i)=>[l,D.wf_high[i]]),
+ backgroundColor:[C.crust,C.sand,C.red,C.red,C.red,C.wheat,C.green],borderRadius:4}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const [a,b]=c.raw;return (b-a).toFixed(1)+' t';}}}},scales:{y:{title:{display:true,text:'tonnes'}}}}});
+new Chart(c_yp,{type:'bar',data:{labels:D.prod_names,datasets:[{label:'Actual',data:D.y_actual,backgroundColor:C.crust},{label:'Standard',data:D.y_std,backgroundColor:C.cream}]},
+ options:{maintainAspectRatio:false,scales:{y:{min:75}},plugins:{legend:{position:'bottom'}}}});
+new Chart(c_ym,{type:'line',data:{labels:D.mon,datasets:[{data:D.yield_m,borderColor:C.crust,backgroundColor:'rgba(122,75,34,.08)',fill:true,tension:.3,pointRadius:3}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+
+new Chart(c_par,{data:{labels:D.par_labels,datasets:[{type:'bar',data:k(D.par_net),backgroundColor:C.crust,borderRadius:4,yAxisID:'y'},
+ {type:'line',data:D.par_cum,borderColor:C.red,pointRadius:3,yAxisID:'y1'}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'€ thousand'}},y1:{position:'right',min:0,max:100,grid:{drawOnChartArea:false}},x:{ticks:{maxRotation:55,minRotation:55,font:{size:10}}}}}});
+new Chart(c_kg,{type:'bar',data:{labels:D.kg_labels,datasets:[{data:D.kg_vals.map(v=>Math.round(v/100)/10),backgroundColor:C.wheat,borderRadius:4}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10}}}}}});
+new Chart(c_ga,{type:'bar',data:{labels:D.prod_names.map(n=>n.split(' ').slice(0,2).join(' ')),datasets:[{data:k(D.ga_prod),backgroundColor:C.wheat,borderRadius:4}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:9},maxRotation:50,minRotation:50}}}}});
+new Chart(c_wd,{type:'bar',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat'],datasets:[{data:D.wd,backgroundColor:C.red,borderRadius:4}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+new Chart(c_cu,{type:'bar',data:{labels:D.cust_labels,datasets:[{data:D.cust,backgroundColor:C.crust,borderRadius:4}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:9}}}}}});
+
+const sv=new Chart(c_sv,{type:'bar',data:{labels:['Giveaway','Returns','Baking defects'],datasets:[{data:[0,0,0],backgroundColor:[C.wheat,C.red,C.crust],borderRadius:4}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'€ thousand / year'}}}}});
+function upd(){
+ const a=+s1.value/100,b=+s2.value/100,c=+s3.value/100;
+ v1.textContent=s1.value+'%';v2.textContent=s2.value+'%';v3.textContent=s3.value+'%';
+ const g=K.giveaway*a,r=K.returns*b,d=K.baking_def*c,t=g+r+d;
+ sv.data.datasets[0].data=[g,r,d].map(x=>Math.round(x/1000));sv.update();
+ document.getElementById('sv').textContent=eur(t);document.getElementById('svd').textContent=(t/K.copq*100).toFixed(1)+'% of COPQ';
+ document.getElementById('ca').textContent=eur(K.copq-t);document.getElementById('cad').textContent='from '+eur(K.copq);
+}
+[s1,s2,s3].forEach(e=>e.addEventListener('input',upd));upd();
+</script></body></html>
